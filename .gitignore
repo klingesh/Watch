@@ -1,0 +1,7 @@
+.venv/
+.face/
+__pycache__/
+*.pyc
+*.log
+/uploads/
+/models/

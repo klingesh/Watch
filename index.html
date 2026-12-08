@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch Studio · Video scoring</title>
+<style>
+:root{color-scheme:dark;--line:#323941;--dim:#b0b8c2;--lime:#ccf88a;font-family:Inter,"Segoe UI",sans-serif;color:#f2f4f6;background:#121519}
+*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line);padding:18px max(5vw,24px);display:flex;align-items:center;gap:12px;font-weight:650}.mark{display:inline-grid;place-items:center;background:var(--lime);color:#172019;border-radius:8px;width:32px;height:32px}.mark:after{content:"";border:7px solid transparent;border-left:11px solid currentColor;transform:translateX(5px)}header small{margin-left:auto;color:var(--dim);font-weight:400}main{max-width:1160px;margin:0 auto;padding:54px 32px}h1{font-size:clamp(2.3rem,5vw,3.8rem);letter-spacing:-.06em;line-height:1.06;margin:0 0 14px}p{color:var(--dim);line-height:1.55;margin:6px 0 14px}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);gap:20px;margin-top:34px;align-items:start}.panel{background:#1b2026;border:1px solid var(--line);border-radius:16px;padding:25px}.panel+.panel{margin-top:20px}h2{font-size:1.15rem;letter-spacing:-.025em;margin:0 0 20px}.drop{position:relative;width:100%;border:1px dashed #53624c;border-radius:12px;padding:40px 18px 34px;background:radial-gradient(ellipse at center,#29332a,#1d2425);text-align:center;color:inherit;cursor:pointer;font:inherit}.drop:hover,.drop.over{border-color:var(--lime);background:#283426}.drop b{display:block;font-size:1.28rem}.drop small{color:var(--dim);display:block;margin:9px auto 20px}.upload{font-size:30px;color:var(--lime);display:block;margin-bottom:15px}.browse{display:inline-block;padding:9px 18px;color:#1c2515;background:var(--lime);border-radius:6px;font-weight:650;font-size:.9rem}
+label{display:block;font-size:.9rem;color:var(--dim);margin-bottom:8px}select{font:inherit;width:100%;border:1px solid #525d65;background:#252c33;color:inherit;border-radius:8px;padding:10px}.entry{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.entry div{display:flex;justify-content:space-between;align-items:center;gap:8px}.entry p,.detail{font-size:.91rem;margin-bottom:0}em{color:var(--lime);font-size:.78rem;font-style:normal}.muted{color:var(--dim)}.score{font-size:3rem;font-weight:650;color:var(--lime);letter-spacing:-.045em}.score small{font-size:1rem;letter-spacing:0}.metric{display:grid;grid-template-columns:minmax(110px,1fr) 1fr 38px;gap:12px;align-items:center;margin:14px 0;font-size:.92rem}progress{width:100%;height:7px;accent-color:var(--lime)}li{color:var(--dim);margin:8px 0}video{display:block;max-height:230px;width:100%;background:#0f1215;border-radius:8px;margin:16px 0}.filename{overflow-wrap:anywhere}button:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:4px}[hidden]{display:none!important}.working{color:var(--lime)}@media(max-width:780px){main{padding:32px 18px}.grid{grid-template-columns:1fr}.panel{padding:20px}}
+</style></head><body><header><span class="mark" aria-hidden="true"></span>Watch Studio<small>Local workspace</small></header>
+<main><h1>Video scoring</h1><p>Drop a video to find its score and see what shaped the result.</p>
+<div class="grid"><div><section class="panel"><h2>Source video</h2><input id="file" type="file" accept="video/*,.mkv,.mov,.webm,.avi" hidden>
+<button id="drop" class="drop" type="button"><span class="upload" aria-hidden="true">⤒</span><b>Drop your video here</b><small>Up to 120 minutes · 3 GB max</small><span class="browse">Choose video</span></button>
+<video id="preview" controls hidden></video><p id="name" class="filename" hidden></p></section>
+<section id="report" class="panel" aria-live="polite"><h2>Score report</h2><p id="status">Your score will appear here after you choose a video.</p><div id="results"></div></section></div>
+<aside class="panel"><h2>Scoring engine</h2><label for="mode">Selection mode</label><select id="mode"><option value="auto">Automatic</option><option value="opencut">OpenCut AI</option><option value="snap">SnapUGC · reference clips</option><option disabled>Shorts-CAST · unavailable</option></select>
+<div class="entry"><div><strong>OpenCut AI</strong><em>Ready</em></div><p>Grades new videos on seven signals, including the opening hook, pacing and audio energy.</p></div>
+<div class="entry"><div><strong>SnapUGC</strong><em>Reference only</em></div><p>Retrieves the published engagement continuation rate for matching benchmark clips.</p></div>
+<div class="entry"><div><strong>Shorts-CAST</strong><em class="muted">Unavailable</em></div><p>The repository has yet to release its popularity forecasting code.</p></div></aside></div></main>
+<script>
+const get=id=>document.getElementById(id);
+const drop=get('drop'), input=get('file'), mode=get('mode'), results=get('results'), statusLine=get('status');
+let selected=null, previewUrl=null, working=false;
+function element(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
+function render(data){
+  statusLine.textContent=data.engine+' · '+data.meta;
+  const hero=element('div',String(data.value)+' ','score');
+  hero.append(element('small',data.unit+(data.grade?' · Grade '+data.grade:'')));
+  results.append(hero,element('p',data.reason));
+  for(const [label,value] of Object.entries(data.signals)){
+    const row=element('div','','metric'), bar=document.createElement('progress');
+    bar.max=100;bar.value=value;bar.setAttribute('aria-label',label);
+    row.append(element('span',label),bar,element('span',String(Math.round(value))));results.append(row)
+  }
+  if(data.notes.length){const list=document.createElement('ul');for(const note of data.notes)list.append(element('li',note));results.append(list)}
+}
+async function analyze(file){
+  if(!file||working)return;
+  selected=file;results.replaceChildren();statusLine.className='';
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  const video=get('preview');video.hidden=true;video.removeAttribute('src');video.load();
+  get('name').hidden=false;get('name').textContent=file.name;
+  if(file.size>3000000000){statusLine.textContent='Choose a video up to 3 GB.';return}
+  previewUrl=URL.createObjectURL(file);video.onloadedmetadata=()=>video.hidden=false;video.src=previewUrl;
+  working=true;mode.disabled=drop.disabled=true;
+  statusLine.textContent='Analyzing locally… Keep this tab open.';statusLine.className='working';
+  try{
+    const response=await fetch('/score?engine='+mode.value,{method:'POST',headers:{'X-Watch-Upload':'1'},body:file});
+    const data=await response.json();if(!response.ok)throw Error(data.error);render(data)
+  }catch(error){statusLine.textContent=error.message||'Could not reach the local scoring service.'}
+  finally{working=false;mode.disabled=drop.disabled=false;statusLine.className='';input.value=''}
+}
+drop.onclick=()=>input.click();input.onchange=()=>analyze(input.files[0]);mode.onchange=()=>analyze(selected);
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');analyze(e.dataTransfer.files[0])};
+</script></body></html>

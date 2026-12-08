@@ -1,0 +1,9 @@
+[submodule "repos/OpenCut-AI"]
+	path = repos/OpenCut-AI
+	url = https://github.com/Ekaanth/OpenCut-AI.git
+[submodule "repos/Shorts-cast"]
+	path = repos/Shorts-cast
+	url = https://github.com/ryang1119/Shorts-cast.git
+[submodule "repos/SnapUGC_Engagement"]
+	path = repos/SnapUGC_Engagement
+	url = https://github.com/dasongli1/SnapUGC_Engagement.git
